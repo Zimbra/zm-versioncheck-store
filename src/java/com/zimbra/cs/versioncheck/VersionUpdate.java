@@ -28,6 +28,7 @@ public class VersionUpdate {
 	private boolean critical;
 	private String updateURL;
 	private String description;
+	private String releaseNotesURL;
 	
 	public VersionUpdate () {
 		
@@ -90,5 +91,13 @@ public class VersionUpdate {
 
 	public void setPlatform(String platform) {
 		this.platform = platform;
+	}
+
+	public String getReleaseNotesURL() {
+		return releaseNotesURL;
+	}
+
+	public void setReleaseNotesURL(String releaseNotesURL) {
+		this.releaseNotesURL = releaseNotesURL;
 	}
 }
