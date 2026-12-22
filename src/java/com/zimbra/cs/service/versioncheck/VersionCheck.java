@@ -183,16 +183,29 @@ public class VersionCheck extends AdminDocumentHandler {
                         msg = msg.replaceAll("\\$\\{NEWLINE\\}", "\n");
                         String subj = subjTemplate.replaceAll("\\$\\{IS_CRITICAL\\}", criticalStr).replaceAll("\\$\\{NEW_LINE\\}", "\n");
                         try {
+                            List<ZEmailAddress> toAddrs = ZEmailAddress.parseAddresses(emails, ZEmailAddress.EMAIL_TYPE_TO);
+                            List<ZEmailAddress> fromAddrs = !StringUtil.isNullOrEmpty(fromEmail)
+                                    ? ZEmailAddress.parseAddresses(fromEmail, ZEmailAddress.EMAIL_TYPE_FROM)
+                                    : new ArrayList<ZEmailAddress>();
+
                             Account targetAccount = prov.get(AccountBy.id, zc.getAuthtokenAccountId());
                             //zcs sent mail from an account, try to find the corresponding target account
                             if (targetAccount == null || targetAccount.getAttr(Provisioning.A_zimbraMailHost) == null) {
-                                if (!StringUtil.isNullOrEmpty(fromEmail)) {
-                                    targetAccount = prov.get(AccountBy.name, fromEmail);
+                                for (ZEmailAddress fAddr : fromAddrs) {
+                                    String addr = fAddr.getAddress();
+                                    if (!StringUtil.isNullOrEmpty(addr)) {
+                                        Account candidate = prov.get(AccountBy.name, addr);
+                                        if (candidate != null && candidate.getAttr(Provisioning.A_zimbraMailHost) != null) {
+                                            targetAccount = candidate;
+                                            break;
+                                        }
+                                    }
                                 }
                                 if (targetAccount == null || targetAccount.getAttr(Provisioning.A_zimbraMailHost) == null) {
-                                    for (String addr : emails.split("[,;\\s]+")) {
+                                    for (ZEmailAddress zAddr : toAddrs) {
+                                        String addr = zAddr.getAddress();
                                         if (!StringUtil.isNullOrEmpty(addr)) {
-                                            Account candidate = prov.get(AccountBy.name, addr.trim());
+                                            Account candidate = prov.get(AccountBy.name, addr);
                                             if (candidate != null && candidate.getAttr(Provisioning.A_zimbraMailHost) != null) {
                                                 targetAccount = candidate;
                                                 break;
@@ -205,7 +218,7 @@ public class VersionCheck extends AdminDocumentHandler {
                                 ZimbraLog.extensions.warn("Version check notification skipped: no mailbox-enabled account found to send from.");
                                 return response;
                             }
-                            //zcs sent mail from an account, try to find the corresponding target account
+
                             String accountSOAPURI = AccountUtil.getSoapUri(targetAccount);
                             if (accountSOAPURI == null) {
                                 accountSOAPURI = URLUtil.getSoapURL(prov.getLocalServer(), true);
@@ -219,12 +232,8 @@ public class VersionCheck extends AdminDocumentHandler {
                             options.setNoSession(true);
                             ZMailbox zmbox = ZMailbox.getMailbox(options);
                             ZOutgoingMessage m = new ZOutgoingMessage();
-                            List<ZEmailAddress> addrs = new ArrayList<ZEmailAddress>();
-                            addrs.addAll(ZEmailAddress.parseAddresses(emails,ZEmailAddress.EMAIL_TYPE_TO));
-
-                            if(fromEmail != null && fromEmail.length()>0) {
-                                addrs.add(new ZEmailAddress(fromEmail,null,null, ZEmailAddress.EMAIL_TYPE_FROM));
-                            }
+                            List<ZEmailAddress> addrs = new ArrayList<ZEmailAddress>(toAddrs);
+                            addrs.addAll(fromAddrs);
                             m.setSubject(subj);
 
                             m.setAddresses(addrs);
@@ -263,7 +272,7 @@ public class VersionCheck extends AdminDocumentHandler {
                             String platform = eUpdate.getAttribute(AdminConstants.A_PLATFORM);
                             String buildtype = eUpdate.getAttribute(AdminConstants.A_BUILDTYPE);
                             String shortVersion = eUpdate.getAttribute(AdminConstants.A_SHORT_VERSION);
-                            String releaseNotesURL = eUpdate.getAttribute("releaseNotesURL", null);
+                            String releaseNotesURL = eUpdate.getAttribute(AdminConstants.A_RELEASE_NOTES_URL, null);
 
                             Element elRespUpdate = elRespUpdates.addElement(AdminConstants.E_UPDATE);
                             elRespUpdate.addAttribute(AdminConstants.A_UPDATE_TYPE,updateType);
@@ -274,10 +283,10 @@ public class VersionCheck extends AdminDocumentHandler {
                             elRespUpdate.addAttribute(AdminConstants.A_VERSION,version);
                             elRespUpdate.addAttribute(AdminConstants.A_BUILDTYPE,buildtype);
                             elRespUpdate.addAttribute(AdminConstants.A_PLATFORM,platform);
-                            if(releaseNotesURL != null) {
-                                elRespUpdate.addAttribute("releaseNotesURL", releaseNotesURL);
+                            if (releaseNotesURL != null) {
+                                elRespUpdate.addAttribute(AdminConstants.A_RELEASE_NOTES_URL, releaseNotesURL);
                             }
-                            if(release != null) {
+                            if (release != null) {
                                 elRespUpdate.addAttribute(AdminConstants.A_RELEASE, release);
                             }
                         }

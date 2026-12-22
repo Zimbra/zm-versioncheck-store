@@ -89,8 +89,8 @@ public class TestVersionCheck extends TestCase {
             updateEl.addAttribute("buildtype", BuildInfo.TYPE);
             updateEl.addAttribute("release", Integer.toString(Integer.parseInt(BuildInfo.BUILDNUM)+10));
             updateEl.addAttribute("critical", "0");
-            updateEl.addAttribute("updateURL", "http://www.zimbra.com/community/downloads.html");
-            updateEl.addAttribute("releaseNotesURL", "http://www.zimbra.com/community/downloads.html");
+            updateEl.addAttribute("updateURL", "https://www.zimbra.com/community/downloads.html");
+            updateEl.addAttribute("releaseNotesURL", "https://wiki.zimbra.com/wiki/Zimbra_Releases");
             updateEl.addAttribute("description", "description");
             updatesEl.add(updateEl);
 
@@ -102,8 +102,8 @@ public class TestVersionCheck extends TestCase {
             updateEl.addAttribute("buildtype", BuildInfo.TYPE);
             updateEl.addAttribute("release", Integer.toString(Integer.parseInt(BuildInfo.BUILDNUM)+5));
             updateEl.addAttribute("critical", "0");
-            updateEl.addAttribute("updateURL", "http://www.zimbra.com/community/downloads.html");
-            updateEl.addAttribute("releaseNotesURL", "http://www.zimbra.com/community/downloads.html");
+            updateEl.addAttribute("updateURL", "https://www.zimbra.com/community/downloads.html");
+            updateEl.addAttribute("releaseNotesURL", "https://wiki.zimbra.com/wiki/Zimbra_Releases");
             updateEl.addAttribute("description", "description");
             updatesEl.add(updateEl);
 
@@ -115,8 +115,8 @@ public class TestVersionCheck extends TestCase {
             updateEl.addAttribute("buildtype", BuildInfo.TYPE);
             updateEl.addAttribute("release", Integer.toString(Integer.parseInt(BuildInfo.BUILDNUM)+2));
             updateEl.addAttribute("critical", "1");
-            updateEl.addAttribute("updateURL", "http://www.zimbra.com/community/downloads.html");
-            updateEl.addAttribute("releaseNotesURL", "http://www.zimbra.com/community/downloads.html");
+            updateEl.addAttribute("updateURL", "https://www.zimbra.com/community/downloads.html");
+            updateEl.addAttribute("releaseNotesURL", "https://wiki.zimbra.com/wiki/Zimbra_Releases");
             updateEl.addAttribute("description", "description");
             updatesEl.add(updateEl);
 
@@ -128,8 +128,8 @@ public class TestVersionCheck extends TestCase {
             updateEl.addAttribute("buildtype", BuildInfo.TYPE);
             updateEl.addAttribute("release", Integer.toString(Integer.parseInt(BuildInfo.BUILDNUM)+1));
             updateEl.addAttribute("critical", "1");
-            updateEl.addAttribute("releaseNotesURL", "http://www.zimbra.com/community/downloads.html");
-            updateEl.addAttribute("updateURL", "http://www.zimbra.com/community/downloads.html");
+            updateEl.addAttribute("releaseNotesURL", "https://wiki.zimbra.com/wiki/Zimbra_Releases");
+            updateEl.addAttribute("updateURL", "https://www.zimbra.com/community/downloads.html");
             updateEl.addAttribute("description", "description");
             updatesEl.add(updateEl);
             xw.write(doc);
